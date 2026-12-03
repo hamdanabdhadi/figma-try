@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tuntas – Prototipe Aplikasi To-Do List</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14233B;--pap:#F4F6FA;--acc:#FFB627;--cor:#F2644F;--mint:#1FAE82;--mu:#64748B;--ln:#E2E8F0;--bg:#E9EDF3;--tx:#14233B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1422;--tx:#E6ECF5}}
+:root[data-theme="dark"]{--bg:#0C1422;--tx:#E6ECF5}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--tx);font-family:'Plus Jakarta Sans',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:13px}
+.bar select{padding:6px 10px;border-radius:10px;border:1px solid #8896ab;background:transparent}
+.bar label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.phone{position:relative;width:390px;max-width:100%;height:min(800px,calc(100dvh - 70px));min-height:600px;background:var(--pap);color:var(--ink);border-radius:38px;overflow:hidden;box-shadow:0 0 0 9px #0B1424,0 20px 50px rgba(0,0,0,.3)}
+#view{position:absolute;inset:0;overflow-y:auto;padding:18px 18px 96px}
+.scr-in{animation:in .25s ease}
+@keyframes in{from{opacity:.4;transform:translateX(14px)}to{opacity:1;transform:none}}
+h1{font-size:25px;line-height:1.15;letter-spacing:-.02em;font-weight:800;margin:0 0 6px}
+h2{font-size:17px;margin:18px 0 10px;font-weight:800}
+.sub{color:var(--mu);margin:0 0 18px;font-size:14px;line-height:1.5}
+small{color:var(--mu)}
+.ib{width:42px;height:42px;border-radius:14px;background:#fff;display:grid;place-items:center;border:1px solid var(--ln);flex:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
+.top h1{margin:0;font-size:19px}
+.btn{width:100%;padding:14px;border-radius:16px;font-weight:800;margin-top:10px}
+.pri{background:var(--ink);color:#fff}
+.acc{background:var(--acc);color:var(--ink)}
+.ghost{background:#fff;border:1px solid var(--ln)}
+.dng{background:#fff;border:1px solid var(--cor);color:var(--cor)}
+.lnk{color:#2556C4;font-weight:600;text-decoration:underline;padding:6px 2px}
+.alt{text-align:center;font-size:14px;color:var(--mu)}
+label{display:block;font-size:13px;font-weight:600;margin-top:12px}
+input,select.in{width:100%;margin-top:6px;padding:13px 14px;border-radius:14px;border:1.5px solid var(--ln);background:#fff;font-weight:400}
+input:focus{border-color:var(--ink)}
+.pw{position:relative}.pw .ib{position:absolute;right:4px;top:10px;width:36px;height:36px;border:0}
+.err{color:var(--cor);font-size:13px;min-height:20px;margin-top:8px}
+.auth{padding-top:18px}
+.logo{width:60px;height:60px;border-radius:20px;background:var(--acc);display:grid;place-items:center;margin-bottom:20px}
+.card{background:#fff;border-radius:18px;border:1px solid var(--ln)}
+.hero{background:var(--ink);color:#fff;border-radius:24px;padding:18px;margin-bottom:14px}
+.hero p{margin:0 0 4px;color:#B7C3D6;font-size:13px}
+.hero b{font-size:21px;display:block;margin-bottom:12px}
+.pg{height:9px;border-radius:9px;background:#2B3D5C;overflow:hidden}.pg i{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .5s}
+.wk{display:grid;grid-template-columns:auto repeat(7,1fr) auto;gap:4px;align-items:center;margin-bottom:12px}
+.wk .nv{width:26px;height:44px;color:var(--mu)}
+.dy{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;border-radius:14px;position:relative}
+.dy small{font-size:11px}.dy b{font-size:16px}
+.dy.on{background:var(--ink);color:#fff}.dy.on small{color:#B7C3D6}
+.dy.td:not(.on) b{color:#B87900}
+.dy i{position:absolute;bottom:3px;width:5px;height:5px;border-radius:5px;background:var(--acc)}
+.chips{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.cp{padding:8px 14px;border-radius:20px;background:#fff;border:1px solid var(--ln);font-size:13px;font-weight:600}
+.cp.on{background:var(--acc);border-color:var(--acc)}
+.task{display:flex;align-items:center;gap:10px;padding:12px;margin-bottom:10px}
+.tb{flex:1;min-width:0;cursor:pointer}
+.tb b{display:block;font-size:15px}.tb small{font-size:12px}
+.chip{display:inline-block;background:var(--pap);border-radius:8px;padding:2px 8px;font-size:11px;margin-left:6px;color:var(--ink)}
+.ck{width:30px;height:30px;border-radius:10px;border:2px solid #B5C0D0;display:grid;place-items:center;color:transparent;flex:none;transition:.2s}
+.ck svg path{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s .05s}
+.dn .ck{background:var(--mint);border-color:var(--mint);color:#fff}.dn .ck svg path{stroke-dashoffset:0}
+.dn .tb b{text-decoration:line-through;color:var(--mu)}
+.pd{width:9px;height:9px;border-radius:9px;flex:none}.p1{background:var(--mint)}.p2{background:var(--acc)}.p3{background:var(--cor)}
+.task .ib{width:34px;height:34px;border:0;background:none;color:var(--mu)}
+.empty{text-align:center;padding:30px 10px;color:var(--mu);font-size:14px;line-height:1.5}
+.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.nav{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--ln);display:flex;justify-content:space-around;padding:8px 10px 12px;z-index:5}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--mu);padding:4px 18px}
+.nav button.on{color:var(--ink)}
+.fab{position:absolute;right:18px;bottom:84px;width:58px;height:58px;border-radius:20px;background:var(--acc);color:var(--ink);display:grid;place-items:center;box-shadow:0 8px 18px rgba(20,35,59,.28);z-index:6}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal small{font-size:12px;font-weight:600;padding:6px 0}
+.cd{aspect-ratio:1;border-radius:14px;position:relative;font-weight:600;font-size:14px}
+.cd.past{color:#94A3B8}.cd.td{outline:2px solid var(--acc);outline-offset:-2px}
+.cd.on{background:var(--ink);color:#fff}
+.cd i{position:absolute;bottom:5px;left:50%;margin-left:-3px;width:6px;height:6px;border-radius:6px;background:var(--acc)}
+.cd.past i{background:#94A3B8}
+.seg{display:flex;gap:8px;margin-top:6px}.seg button{flex:1;padding:11px;border-radius:12px;background:#fff;border:1.5px solid var(--ln);font-weight:600;font-size:13px}
+.seg button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.dim{position:absolute;inset:0;background:rgba(10,18,32,.5);z-index:20;opacity:0;pointer-events:none;transition:.25s}
+.dim.on{opacity:1;pointer-events:auto}
+.drw{position:absolute;top:0;bottom:0;left:0;width:78%;background:#fff;z-index:21;transform:translateX(-102%);transition:transform .28s;padding:26px 18px;display:flex;flex-direction:column}
+.drw.on{transform:none}
+.av{width:56px;height:56px;border-radius:20px;background:var(--acc);display:grid;place-items:center;font-weight:800;font-size:22px;margin-bottom:10px}
+.mi{display:flex;gap:12px;align-items:center;width:100%;padding:13px 10px;border-radius:14px;font-weight:600;text-align:left}
+.mi:hover,.mi.on{background:var(--pap)}
+.sw{margin-left:auto;width:42px;height:24px;border-radius:24px;background:#B5C0D0;position:relative;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:18px;background:#fff;transition:.2s}
+.sw.on{background:var(--mint)}.sw.on::after{left:21px}
+#ld{position:absolute;inset:0;background:rgba(244,246,250,.92);z-index:40;display:none;flex-direction:column;gap:14px;align-items:center;justify-content:center;font-weight:600}
+#ld.on{display:flex}
+.spin{width:46px;height:46px;border-radius:50%;border:5px solid var(--ln);border-top-color:var(--ink);animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#ts{position:absolute;left:50%;bottom:92px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:14px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:88%;text-align:center}
+#ts.on{opacity:1;transform:translate(-50%,0)}
+.splash{position:absolute;inset:0;background:var(--ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;z-index:30}
+.splash .logo{width:84px;height:84px;border-radius:28px;animation:pop .7s ease}
+@keyframes pop{from{transform:scale(.4) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+.splash h1{font-size:34px;margin:10px 0 0}.splash p{color:#B7C3D6;margin:0 0 30px}
+.splash .pg{width:180px}.splash .pg i{width:0;transition:width 2.2s linear}
+.wf .phone{filter:grayscale(1) contrast(.8);font-family:ui-monospace,Menlo,monospace}
+.wf .card,.wf .btn,.wf input,.wf .ib,.wf .cp,.wf .hero,.wf .logo{border:1.5px dashed #555!important;box-shadow:none}
+#dv button{padding:7px 14px;color:var(--tx);background:transparent;border-color:#8896ab}#dv button.on{background:var(--acc);color:#14233B;border-color:var(--acc)}
+.iphone::before{content:"";position:absolute;top:11px;left:50%;width:108px;height:28px;background:#000;border-radius:20px;transform:translateX(-50%);z-index:60}
+.iphone #view{padding-top:52px}
+.phone.ipad{width:820px;height:min(1000px,calc(100dvh - 70px));border-radius:32px;box-shadow:0 0 0 14px #0B1424,0 20px 50px rgba(0,0,0,.3)}
+.phone.desk{width:1180px;height:min(720px,calc(100dvh - 70px));border-radius:10px;box-shadow:0 0 0 1px #8896ab,0 20px 50px rgba(0,0,0,.3)}
+.desk::before{content:"";position:absolute;top:0;left:0;right:0;height:34px;z-index:60;background:radial-gradient(circle at 16px 17px,#F2644F 5px,transparent 6px),radial-gradient(circle at 34px 17px,#FFB627 5px,transparent 6px),radial-gradient(circle at 52px 17px,#1FAE82 5px,transparent 6px),#DDE3EC}
+.desk #view,.desk .drw,.desk .splash,.desk #ld,.desk .dim{top:34px}
+.ipad #view,.desk #view{padding-left:28px;padding-right:28px}
+.side .drw{transform:none;width:230px;border-right:1px solid var(--ln);z-index:4}.side .dim{display:none}.side #view{left:230px}.side .nav{display:none}.side .fab{bottom:24px}
+.side .top>.ib[aria-label="Buka menu"]{display:none}
+.grid2{display:grid;grid-template-columns:1.05fr 1fr;gap:32px;align-items:start}
+.pane2>.top>.ib:first-child{display:none}
+.phone.ipad.land{width:1100px;height:min(780px,calc(100dvh - 70px))}
+.stt{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stt .card{padding:14px}.stt b{font-size:26px;display:block}.stt small{font-size:12px}
+.bars{display:flex;align-items:flex-end;gap:8px;padding:14px;height:136px;margin-bottom:6px}.bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
+.cr{margin-bottom:12px;font-size:14px;font-weight:600}.cr .pg{background:var(--ln);margin-top:6px}.cr .pg i{background:var(--mint)}
+@media(max-width:480px){body{padding:0;gap:6px}.phone{height:calc(100dvh - 48px);border-radius:0;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bar"><span id="dv" class="seg" style="margin:0"><button class="on" data-d="iphone" onclick="setDev('iphone')">iPhone</button><button data-d="ipad" onclick="setDev('ipad')">iPad</button><button data-d="desk" onclick="setDev('desk')">Desktop</button></span><button id="rot" class="cp" style="display:none" onclick="rot()">Putar iPad</button>
+ <label><input type="checkbox" id="wfc" style="width:auto;margin:0" onchange="document.body.classList.toggle('wf',this.checked)"> Mode wireframe</label>
+ <select id="jp" onchange="jump(this.value);this.selectedIndex=0" aria-label="Lompat ke halaman">
+  <option>Lompat ke halaman…</option><option value="splash">Loading</option><option value="login">Masuk</option><option value="reg">Daftar akun</option><option value="home">Beranda</option><option value="cal">Kalender</option><option value="stat">Statistik</option><option value="prof">Profil</option><option value="form">Tambah tugas</option>
+ </select>
+</div>
+<div class="phone iphone" id="ph">
+ <div id="view"></div>
+ <div class="dim" id="dim" onclick="drawer(false)"></div>
+ <aside class="drw" id="drw" aria-label="Menu"></aside>
+ <div id="ld"><div class="spin"></div><span id="ldt">Memuat…</span></div>
+ <div id="ts" role="status"></div>
+</div>
+<script>
+const P={menu:'M4 6h16M4 12h16M4 18h10',back:'M15 5l-7 7 7 7',plus:'M12 5v14M5 12h14',cal:'M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z',bell:'M6 9a6 6 0 1112 0c0 6 2 7 2 7H4s2-1 2-7M10 20h4',check:'M5 12.5l4.5 4.5L19 7',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',l:'M15 5l-7 7 7 7',r:'M9 5l7 7-7 7',home:'M4 11l8-7 8 7v9H4z',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 15a3 3 0 100-6 3 3 0 000 6z',out:'M9 4H5v16h4M16 8l4 4-4 4M20 12H9',done:'M3 12l5 5L21 6M3 18l3 3'};
+const ic=(n,s=22)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const D=['Min','Sen','Sel','Rab','Kam','Jum','Sab'],M=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const[a,b,c]=s.split('-');return new Date(+a,b-1,+c)};
+const addd=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const TD=iso(new Date()),$=s=>document.querySelector(s);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const PL=['','Rendah','Sedang','Tinggi'],CT=['Kerja','Rumah','Belajar','Kesehatan'];
+let id=9;
+const S={user:null,users:[{n:'Dewi Pratama',e:'demo@tuntas.id',p:'123456'}],sel:TD,f:'all',cm:{y:new Date().getFullYear(),m:new Date().getMonth()},edit:null,fp:2,fc:'Kerja',
+tasks:[
+ {id:1,t:'Kirim laporan mingguan',d:TD,time:'09:00',p:3,c:'Kerja',done:false},
+ {id:2,t:'Belanja bahan makan malam',d:TD,time:'17:30',p:2,c:'Rumah',done:false},
+ {id:3,t:'Olahraga pagi 30 menit',d:TD,time:'06:00',p:1,c:'Kesehatan',done:true},
+ {id:4,t:'Bayar tagihan listrik',d:addd(TD,-1),time:'10:00',p:3,c:'Rumah',done:true},
+ {id:5,t:'Rapat dengan tim desain',d:addd(TD,-2),time:'14:00',p:2,c:'Kerja',done:true},
+ {id:6,t:'Telepon ibu',d:addd(TD,-3),time:'19:00',p:1,c:'Rumah',done:false},
+ {id:7,t:'Belajar satu bab baru',d:addd(TD,1),time:'20:00',p:2,c:'Belajar',done:false},
+ {id:8,t:'Servis motor',d:addd(TD,3),time:'08:30',p:2,c:'Rumah',done:false}]};
+let cur='splash',stack=[],tmr;
+const fmt=s=>{const d=pd(s);return (s===TD?'Hari ini, ':D[d.getDay()]+', ')+d.getDate()+' '+M[d.getMonth()]};
+function toast(m){const t=$('#ts');t.textContent=m;t.classList.add('on');clearTimeout(tmr);tmr=setTimeout(()=>t.classList.remove('on'),2200)}
+function loader(txt,ms,cb){$('#ldt').textContent=txt;$('#ld').classList.add('on');setTimeout(()=>{$('#ld').classList.remove('on');cb()},ms)}
+function go(n,isBack){drawer(false);if(!isBack&&cur&&cur!==n&&cur!=='splash')stack.push(cur);cur=n;render()}
+function back(){go(stack.pop()||'home',true)}
+function jump(v){if(!v||v.startsWith('Lompat'))return;if(['home','cal','form','stat','prof'].includes(v))S.user=S.user||S.users[0];S.edit=null;stack=[];cur=v;render()}
+const nav=a=>`<nav class="nav"><button class="${a==='home'?'on':''}" onclick="go('home')">${ic('home')}Beranda</button><button class="${a==='cal'?'on':''}" onclick="go('cal')">${ic('cal')}Kalender</button><button class="${a==='stat'?'on':''}" onclick="go('stat')">${ic('done')}Statistik</button><button onclick="drawer(true)">${ic('menu')}Menu</button></nav><button class="fab" onclick="openForm()" aria-label="Tambah tugas">${ic('plus',28)}</button>`;
+const item=t=>`<div class="card task ${t.done?'dn':''}"><button class="ck" onclick="tg(${t.id})" aria-label="Tandai selesai">${ic('check',16)}</button><div class="tb" onclick="openForm(${t.id})"><b>${esc(t.t)}</b><small>${t.time||'Sepanjang hari'}</small><span class="chip">${t.c}</span></div><i class="pd p${t.p}" title="Prioritas ${PL[t.p]}"></i><button class="ib" onclick="del(${t.id})" aria-label="Hapus tugas">${ic('trash',18)}</button></div>`;
+function vSplash(){setTimeout(()=>$('.splash .pg i').style.width='100%',60);clearTimeout(window.sp);window.sp=setTimeout(()=>{if(cur==='splash'){cur=S.user?'home':'login';render()}},2400);
+ return `<div class="splash"><div class="logo">${ic('check',44)}</div><h1>Tuntas</h1><p>Selesaikan satu per satu</p><div class="pg"><i></i></div><small style="margin-top:10px;color:#B7C3D6">Memuat aplikasi…</small></div>`}
+function vLogin(){return `<div class="auth"><div class="logo">${ic('check',30)}</div><h1>Selamat datang kembali</h1><p class="sub">Masuk untuk melihat tugas Anda. Akun demo sudah terisi.</p>
+<label>Email<input id="em" type="email" value="demo@tuntas.id" autocomplete="email"></label>
+<label>Kata sandi<div class="pw"><input id="pw" type="password" value="123456"><button class="ib" onclick="tp('pw')" aria-label="Tampilkan kata sandi">${ic('eye',20)}</button></div></label>
+<div class="err" id="er"></div>
+<button class="btn pri" onclick="doLogin()">Masuk</button>
+<button class="btn ghost" onclick="toast('Masuk dengan Google segera hadir')">Masuk dengan Google</button>
+<p class="alt"><button class="lnk" onclick="toast('Tautan reset dikirim ke email Anda')">Lupa kata sandi?</button><br>Belum punya akun? <button class="lnk" onclick="go('reg')">Daftar akun</button></p></div>`}
+function vReg(){return `<div class="top"><button class="ib" onclick="back()" aria-label="Kembali">${ic('back')}</button><h1>Daftar akun</h1><span style="width:42px"></span></div>
+<p class="sub">Buat akun gratis untuk menyimpan semua tugas Anda.</p>
+<label>Nama lengkap<input id="rn" placeholder="Nama Anda"></label>
+<label>Email<input id="re" type="email" placeholder="nama@email.com"></label>
+<label>Kata sandi<div class="pw"><input id="rp" type="password" placeholder="Minimal 6 karakter"><button class="ib" onclick="tp('rp')" aria-label="Tampilkan kata sandi">${ic('eye',20)}</button></div></label>
+<label>Ulangi kata sandi<input id="rq" type="password"></label>
+<label style="display:flex;gap:10px;align-items:center;font-weight:400"><input id="rc" type="checkbox" style="width:20px;margin:0"> Saya setuju dengan syarat dan ketentuan</label>
+<div class="err" id="er"></div>
+<button class="btn pri" onclick="doReg()">Buat akun</button>
+<p class="alt">Sudah punya akun? <button class="lnk" onclick="back()">Masuk</button></p>`}
+function vHome(){const d=pd(S.sel),all=S.tasks.filter(t=>t.d===S.sel),dn=all.filter(t=>t.done).length,pc=all.length?Math.round(dn/all.length*100):0;
+ const list=all.filter(t=>S.f==='all'||(S.f==='todo')===!t.done).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+ const mon=addd(S.sel,-((d.getDay()+6)%7));let wk='';
+ for(let i=0;i<7;i++){const s=addd(mon,i),x=pd(s);wk+=`<button class="dy ${s===S.sel?'on':''} ${s===TD?'td':''}" onclick="sel('${s}')"><small>${D[x.getDay()]}</small><b>${x.getDate()}</b>${S.tasks.some(t=>t.d===s)?'<i></i>':''}</button>`}
+ const fl=[['all','Semua'],['todo','Belum'],['done','Selesai']].map(([k,l])=>`<button class="cp ${S.f===k?'on':''}" onclick="S.f='${k}';render()">${l}</button>`).join('');
+ return `<div class="top"><button class="ib" onclick="drawer(true)" aria-label="Buka menu">${ic('menu')}</button><button class="cp" onclick="sel('${TD}')">Hari ini</button><button class="ib" onclick="toast('Belum ada notifikasi baru')" aria-label="Notifikasi">${ic('bell')}</button></div>
+ <div class="hero"><p>Halo, ${esc(S.user.n.split(' ')[0])}</p><b>${all.length?dn+' dari '+all.length+' tugas selesai':'Belum ada tugas hari ini'}</b><div class="pg"><i style="width:${pc}%"></i></div></div>
+ <div class="top" style="margin-bottom:6px"><h1>${fmt(S.sel)}</h1><button class="ib" onclick="go('cal')" aria-label="Buka kalender">${ic('cal')}</button></div>
+ <div class="wk"><button class="nv" onclick="sel(addd(S.sel,-7))" aria-label="Minggu sebelumnya">${ic('l',18)}</button>${wk}<button class="nv" onclick="sel(addd(S.sel,7))" aria-label="Minggu berikutnya">${ic('r',18)}</button></div>
+ <div class="chips">${fl}</div>
+ ${list.length?list.map(item).join(''):`<div class="empty"><b>${all.length?'Tidak ada tugas di filter ini':'Hari yang lapang'}</b>${all.length?'Coba pilih filter lain.':'Tekan tombol + untuk menambah tugas pertama.'}</div>`}${nav('home')}`}
+function vCal(){const {y,m}=S.cm,first=new Date(y,m,1),off=(first.getDay()+6)%7,n=new Date(y,m+1,0).getDate();
+ let g=['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>`<small>${x}</small>`).join('')+'<span></span>'.repeat(off);
+ for(let i=1;i<=n;i++){const s=iso(new Date(y,m,i));g+=`<button class="cd ${s<TD?'past':''} ${s===TD?'td':''} ${s===S.sel?'on':''}" onclick="S.sel='${s}';render()" aria-label="${i} ${M[m]}">${i}${S.tasks.some(t=>t.d===s)?'<i></i>':''}</button>`}
+ const l=S.tasks.filter(t=>t.d===S.sel).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
+ return `<div class="top"><button class="ib" onclick="back()" aria-label="Kembali">${ic('back')}</button><h1>Kalender</h1><button class="cp" onclick="S.sel=TD;S.cm={y:new Date().getFullYear(),m:new Date().getMonth()};render()">Hari ini</button></div>
+ <div class="card" style="padding:12px"><div class="top" style="margin-bottom:8px"><button class="ib" onclick="mo(-1)" aria-label="Bulan sebelumnya">${ic('l')}</button><b>${M[m]} ${y}</b><button class="ib" onclick="mo(1)" aria-label="Bulan berikutnya">${ic('r')}</button></div><div class="cal">${g}</div></div>
+ <h2>${fmt(S.sel)}${S.sel<TD?' <small>(tanggal lalu)</small>':''}</h2>
+ ${l.length?l.map(item).join(''):'<div class="empty"><b>Tidak ada tugas</b>Tanggal ini masih kosong.</div>'}
+ <button class="btn ghost" onclick="go('home')">Lihat di Beranda</button>${nav('cal')}`}
+function vForm(){const t=S.tasks.find(x=>x.id===S.edit)||{t:'',d:S.sel,time:'',p:2,c:'Kerja'};S.fp=t.p;S.fc=t.c;
+ return `<div class="top"><button class="ib" onclick="back()" aria-label="Kembali">${ic('back')}</button><h1>${S.edit?'Ubah tugas':'Tugas baru'}</h1><span style="width:42px"></span></div>
+ <label>Judul tugas<input id="ft" value="${esc(t.t)}" placeholder="Contoh: Kirim proposal"></label>
+ <label>Tanggal<input id="fd" type="date" value="${t.d}"></label>
+ <label>Jam (opsional)<input id="fh" type="time" value="${t.time||''}"></label>
+ <label>Prioritas</label><div class="seg">${[1,2,3].map(i=>`<button class="${t.p===i?'on':''}" onclick="pick('p',${i},this)">${PL[i]}</button>`).join('')}</div>
+ <label>Kategori</label><div class="seg" style="flex-wrap:wrap">${CT.map(c=>`<button class="${t.c===c?'on':''}" onclick="pick('c','${c}',this)">${c}</button>`).join('')}</div>
+ <div class="err" id="er"></div>
+ <button class="btn acc" onclick="save()">Simpan tugas</button>
+ ${S.edit?`<button class="btn dng" onclick="del(${S.edit},true)">Hapus tugas</button>`:''}`}
+function vStat(){const T=S.tasks,dn=T.filter(t=>t.done).length,pc=T.length?Math.round(dn/T.length*100):0,hi=T.filter(t=>t.p===3&&!t.done).length;
+let mx=1,days=[];for(let i=6;i>=0;i--){const s=addd(TD,-i),a=T.filter(t=>t.d===s);mx=Math.max(mx,a.length);days.push([s,a.length,a.filter(t=>t.done).length])}
+const bars=days.map(([s,n,k])=>`<div><span style="display:block;width:100%;height:${Math.max(n/mx*80,4)}px;background:var(--ln);border-radius:8px;position:relative;overflow:hidden"><i style="position:absolute;bottom:0;left:0;right:0;height:${n?k/n*100:0}%;background:var(--mint)"></i></span><small>${D[pd(s).getDay()]}</small></div>`).join('');
+const cats=CT.map(c=>{const a=T.filter(t=>t.c===c),k=a.filter(t=>t.done).length;return `<div class="cr">${c} <small>${k} dari ${a.length} selesai</small><div class="pg"><i style="width:${a.length?k/a.length*100:0}%"></i></div></div>`}).join('');
+return `<div class="top"><button class="ib" onclick="back()" aria-label="Kembali">${ic('back')}</button><h1>Statistik</h1><span style="width:42px"></span></div>
+<div class="stt"><div class="card"><b>${pc}%</b><small>Tugas selesai</small></div><div class="card"><b>${T.length-dn}</b><small>Belum selesai</small></div><div class="card"><b>${dn}</b><small>Total selesai</small></div><div class="card"><b>${hi}</b><small>Prioritas tinggi menunggu</small></div></div>
+<h2>7 hari terakhir</h2><div class="card bars">${bars}</div><small>Hijau menandai tugas selesai, abu-abu total tugas hari itu.</small>
+<h2>Per kategori</h2><div class="card" style="padding:14px 14px 2px">${cats}</div>${nav('stat')}`}
+function vProf(){const u=S.user;
+return `<div class="top"><button class="ib" onclick="back()" aria-label="Kembali">${ic('back')}</button><h1>Pengaturan profil</h1><span style="width:42px"></span></div>
+<div class="av" style="width:72px;height:72px;font-size:30px">${esc(u.n[0])}</div>
+<label>Nama lengkap<input id="pn" value="${esc(u.n)}"></label>
+<label>Email<input value="${esc(u.e)}" disabled></label>
+<button class="btn acc" onclick="saveProf()">Simpan perubahan</button>
+<h2>Ubah kata sandi</h2>
+<label>Kata sandi lama<input id="po" type="password"></label>
+<label>Kata sandi baru<input id="pp" type="password" placeholder="Minimal 6 karakter"></label>
+<label>Ulangi kata sandi baru<input id="pq" type="password"></label>
+<div class="err" id="er"></div>
+<button class="btn pri" onclick="savePw()">Ubah kata sandi</button>
+<h2>Preferensi</h2>
+<div class="card"><button class="mi" onclick="this.querySelector('.sw').classList.toggle('on')">Pengingat tugas harian<span class="sw on"></span></button><button class="mi" onclick="this.querySelector('.sw').classList.toggle('on')">Bunyi notifikasi<span class="sw"></span></button></div>
+<h2>Zona berisiko</h2>
+<button class="btn dng" onclick="delAll(this)">Hapus semua tugas</button>
+<button class="btn dng" onclick="logout()">Keluar dari akun</button>`}
+function saveProf(){const n=$('#pn').value.trim();if(!n){toast('Nama tidak boleh kosong');return}S.user.n=n;render();toast('Profil diperbarui')}
+function savePw(){const u=S.user,o=$('#po').value,p=$('#pp').value,q=$('#pq').value,er=$('#er');
+if(o!==u.p)return er.textContent='Kata sandi lama belum benar.';if(p.length<6)return er.textContent='Kata sandi baru minimal 6 karakter.';if(p!==q)return er.textContent='Kata sandi baru dan ulangannya belum sama.';
+u.p=p;render();toast('Kata sandi diubah')}
+function delAll(b){if(b.dataset.s){S.tasks=[];render();toast('Semua tugas dihapus')}else{b.dataset.s=1;b.textContent='Tekan lagi untuk konfirmasi';setTimeout(()=>{b.dataset.s='';b.textContent='Hapus semua tugas'},3000)}}
+const V={prof:vProf,stat:vStat,splash:vSplash,login:vLogin,reg:vReg,home:vHome,cal:vCal,form:vForm};
+S.dev='iphone';S.land=false;function rot(){S.land=!S.land;$('#ph').classList.toggle('land',S.land);render()}
+function setDev(d){S.dev=d;$('#ph').className='phone '+d+(S.land&&d==='ipad'?' land':'');$('#rot').style.display=d==='ipad'?'':'none';document.querySelectorAll('#dv button').forEach(b=>b.classList.toggle('on',b.dataset.d===d));render()}
+function render(){const v=$('#view'),y=v.scrollTop;if(!S.user&&['home','cal','form','stat','prof'].includes(cur))cur='login';
+const app=['home','cal','form','stat','prof'].includes(cur),wide=S.dev!=='iphone',two=S.dev==='desk'||(S.dev==='ipad'&&S.land);$('#ph').classList.toggle('side',wide&&app);
+let h=V[cur]();if(two&&['home','cal'].includes(cur))h='<div class="grid2"><div>'+vHome()+'</div><div class="pane2">'+vCal().replace(/<nav[\s\S]*$/,'')+'</div></div>';
+if(wide&&['login','reg','form','prof'].includes(cur))h='<div style="max-width:460px;margin:0 auto">'+h+'</div>';
+v.innerHTML='<div class="scr-in" style="display:contents">'+h+'</div>';v.scrollTop=y;drawerHtml()}
+function drawerHtml(){const u=S.user;$('#drw').innerHTML=u?`<div class="av">${esc(u.n[0])}</div><b>${esc(u.n)}</b><small style="margin-bottom:18px">${esc(u.e)}</small>
+<button class="mi ${cur==='home'?'on':''}" onclick="go('home')">${ic('home')}Beranda</button>
+<button class="mi ${cur==='cal'?'on':''}" onclick="go('cal')">${ic('cal')}Kalender</button>
+<button class="mi ${cur==='stat'?'on':''}" onclick="go('stat')">${ic('done')}Statistik</button>
+<button class="mi" onclick="S.f='done';S.sel=TD;go('home')">${ic('done')}Tugas selesai</button>
+<button class="mi" onclick="openForm()">${ic('plus')}Tambah tugas</button>
+<button class="mi" onclick="document.getElementById('wfc').click();toast('Mode tampilan diganti')">${ic('menu')}Mode wireframe<span class="sw ${document.body.classList.contains('wf')?'on':''}"></span></button>
+<button class="mi ${cur==='prof'?'on':''}" style="margin-top:auto" onclick="go('prof')">${ic('menu')}Pengaturan profil</button>
+<button class="mi" style="color:var(--cor)" onclick="logout()">${ic('out')}Keluar</button>`:''}
+function drawer(o){if(o&&!S.user)return;$('#drw').classList.toggle('on',o);$('#dim').classList.toggle('on',o);if(o)drawerHtml()}
+function sel(s){S.sel=s;S.cm={y:pd(s).getFullYear(),m:pd(s).getMonth()};render()}
+function mo(n){let{y,m}=S.cm;m+=n;if(m<0){m=11;y--}if(m>11){m=0;y++}S.cm={y,m};render()}
+function tg(i){const t=S.tasks.find(x=>x.id===i);t.done=!t.done;render();toast(t.done?'Tugas selesai':'Tugas dibuka kembali')}
+function del(i,fromForm){S.tasks=S.tasks.filter(x=>x.id!==i);toast('Tugas dihapus');fromForm?back():render()}
+function openForm(i){S.edit=i||null;go('form')}
+function pick(g,v,el){S['f'+g]=v;[...el.parentNode.children].forEach(b=>b.classList.toggle('on',b===el))}
+function tp(i){const e=document.getElementById(i);e.type=e.type==='password'?'text':'password'}
+function save(){const t=$('#ft').value.trim(),d=$('#fd').value;if(!t){$('#er').textContent='Isi judul tugas terlebih dulu.';return}if(!d){$('#er').textContent='Pilih tanggal tugas.';return}
+ const o={t,d,time:$('#fh').value,p:S.fp,c:S.fc};if(S.edit)Object.assign(S.tasks.find(x=>x.id===S.edit),o);else S.tasks.push({id:++id,done:false,...o});
+ S.sel=d;S.cm={y:pd(d).getFullYear(),m:pd(d).getMonth()};toast('Tugas disimpan');back()}
+function doLogin(){const e=$('#em').value.trim().toLowerCase(),p=$('#pw').value;
+ if(!e.includes('@')){$('#er').textContent='Format email belum benar. Contoh: nama@email.com';return}
+ if(p.length<6){$('#er').textContent='Kata sandi minimal 6 karakter.';return}
+ const u=S.users.find(x=>x.e===e&&x.p===p);if(!u){$('#er').textContent='Email atau kata sandi salah. Coba lagi atau daftar akun baru.';return}
+ loader('Sedang masuk…',900,()=>{S.user=u;stack=[];cur='home';render();toast('Selamat datang, '+u.n.split(' ')[0])})}
+function doReg(){const n=$('#rn').value.trim(),e=$('#re').value.trim().toLowerCase(),p=$('#rp').value,q=$('#rq').value,er=$('#er');
+ if(!n)return er.textContent='Isi nama lengkap Anda.';if(!e.includes('@'))return er.textContent='Format email belum benar.';
+ if(S.users.some(x=>x.e===e))return er.textContent='Email ini sudah terdaftar. Silakan masuk.';
+ if(p.length<6)return er.textContent='Kata sandi minimal 6 karakter.';if(p!==q)return er.textContent='Kata sandi dan ulangannya belum sama.';
+ if(!$('#rc').checked)return er.textContent='Centang persetujuan untuk melanjutkan.';
+ loader('Membuat akun…',1100,()=>{const u={n,e,p};S.users.push(u);S.user=u;stack=[];cur='home';render();toast('Akun berhasil dibuat')})}
+function logout(){drawer(false);loader('Sedang keluar…',700,()=>{S.user=null;stack=[];cur='login';render();toast('Anda sudah keluar')})}
+render();
+</script>
+</body>
+</html>
